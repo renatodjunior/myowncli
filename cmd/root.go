@@ -30,6 +30,10 @@ func Execute() {
 
 func init() {
 	cobra.OnInitialize(initConfig)
+	rootCmd.PersistentFlags().String("base-url", "", "URL da API MyOwnCube (default: config ou http://localhost:8000)")
+	rootCmd.PersistentFlags().String("token", "", "Token Bearer p/ a API MyOwnCube")
+	viper.BindPFlag("base_url", rootCmd.PersistentFlags().Lookup("base-url"))
+	viper.BindPFlag("token", rootCmd.PersistentFlags().Lookup("token"))
 	rootCmd.AddCommand(sfCmd)
 	rootCmd.AddCommand(makerCmd)
 }
@@ -118,6 +122,15 @@ func runMainShell() error {
 					fmt.Println(styleError.Render("  Error: " + err.Error()))
 				}
 			}
+		case "cube", "sql", "sources", "src", "conn", "api":
+			c := map[string]*cobra.Command{
+				"cube": cubeCmd, "sql": sqlCmd, "sources": sourcesCmd,
+				"src": sourcesCmd, "conn": sourcesCmd, "api": apiCmd,
+			}[sub]
+			c.SetArgs(sargs)
+			if err := c.Execute(); err != nil {
+				fmt.Println(styleError.Render("  Error: " + err.Error()))
+			}
 		default:
 			fmt.Printf("  %s %s\n  %s\n",
 				styleError.Render("Unknown module:"), styleVersion.Render(sub),
@@ -132,6 +145,10 @@ func printMainHelp() {
 	modules := [][]string{
 		{"sf", "AWS Step Functions — browser, watch, tail, rerun and more"},
 		{"maker", "Command repository — save, schedule and chain CLIs"},
+		{"cube", "MyOwnCube — cubos OLAP (query, scaffold, precompute)"},
+		{"sql", "MyOwnCube — consulta SQL nas conexões"},
+		{"sources", "MyOwnCube — fontes/conexões (ls, catalog, test)"},
+		{"api", "MyOwnCube — chama qualquer endpoint da API"},
 	}
 	fmt.Println()
 	fmt.Printf("  %s\n\n", styleHeader.Render("AVAILABLE MODULES"))

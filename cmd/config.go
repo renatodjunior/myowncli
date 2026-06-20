@@ -16,5 +16,8 @@ func initConfig() {
 	viper.AddConfigPath(home)
 	viper.SetDefault("region", "us-east-1")
 	viper.SetDefault("profile", "")
+	// MyOwnCube platform — módulos cube/sql/sources/api falam com esta API REST
+	viper.SetDefault("base_url", "http://localhost:8000")
+	viper.SetDefault("token", "")
 	viper.ReadInConfig()
 }
